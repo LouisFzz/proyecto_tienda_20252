@@ -8,16 +8,19 @@ import lombok.Data;
 public class Producto {
 	
 	@Id
-	public Integer id;
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
 	
-	public String nombre;
+	private String nombre;
 	
-	public String descripcion;
+	private String descripcion;
 	
-	public Integer cantidad;
+	private Integer cantidad;
 	
-	public float precio;
+	private Double precio;
 	
-	public Integer tipoId;
+	@ManyToOne
+    @JoinColumn(name = "tipo_id")
+	private Categoria categoria;
 
 }

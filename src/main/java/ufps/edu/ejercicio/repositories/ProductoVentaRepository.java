@@ -1,8 +1,7 @@
 package ufps.edu.ejercicio.repositories;
 
-import ufps.edu.ejercicio.models.ProductoVenta;
 import org.springframework.data.jpa.repository.JpaRepository;
+import ufps.edu.ejercicio.models.ProductoVenta;
 
-public interface ProductoVentaRepository extends JpaRepository<ProductoVenta, Integer>{
-
+public interface ProductoVentaRepository extends JpaRepository<ProductoVenta, Integer> {
 }

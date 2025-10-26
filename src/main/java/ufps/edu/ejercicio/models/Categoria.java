@@ -8,8 +8,9 @@ import lombok.Data;
 public class Categoria {
 	
 	@Id
-	public Integer id;
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
 	
-	public String descripcion;
+	private String descripcion;
 
 }

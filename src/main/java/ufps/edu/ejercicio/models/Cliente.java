@@ -10,12 +10,13 @@ import lombok.Data;
 public class Cliente {
 	
 	@Id
-	public Integer documento;
+	private Integer documento;
 	
-	public String nombre;
+	private String nombre;
 	
-	public Date fecha_nacimiento;
+	@Column(name="fecha_nacimiento")
+	private Date fechaNacimiento;
 	
-	public String email;
+	private String email;
 	
 }

@@ -2,6 +2,8 @@ package ufps.edu.ejercicio.models;
 
 import java.util.Date;
 
+import java.util.List;
+
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -10,13 +12,19 @@ import lombok.Data;
 public class Venta {
 	
 	@Id
-	public Integer id;
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
 	
-	public Date fecha;
+	@Column(name="fecha")
+	private Date fecha;
 	
-	public Integer cliente_id;
+	private Double total;
 	
-	public Integer total;
+	@ManyToOne
+	@JoinColumn(name = "cliente_id")
+	private Cliente cliente;
 	
-
+	@OneToMany(mappedBy = "venta", cascade = CascadeType.ALL)
+	private List<ProductoVenta> productos;
+	 
 }

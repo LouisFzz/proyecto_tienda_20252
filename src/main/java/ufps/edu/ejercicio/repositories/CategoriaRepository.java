@@ -1,8 +1,7 @@
 package ufps.edu.ejercicio.repositories;
 
-import ufps.edu.ejercicio.models.Categoria;
 import org.springframework.data.jpa.repository.JpaRepository;
+import ufps.edu.ejercicio.models.Categoria;
 
-public interface CategoriaRepository extends JpaRepository<Categoria, Integer>{
-
+public interface CategoriaRepository extends JpaRepository<Categoria, Integer> {
 }
