@@ -1,49 +1,57 @@
 package ufps.edu.ejercicio.controllers;
 
-import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import ufps.edu.ejercicio.models.Cliente;
 import ufps.edu.ejercicio.services.ClienteService;
-import ufps.edu.ejercicio.utils.ApiResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
-@RequestMapping("/clientes")
+@RequestMapping("/api/clientes")
+@CrossOrigin(origins = "*")
 public class ClienteController {
 
     @Autowired
     private ClienteService clienteService;
 
     @GetMapping
-    public ApiResponse<List<Cliente>> getAllClientes() {
-        return new ApiResponse<>("success", "Lista de clientes obtenida correctamente", clienteService.getAllClientes());
+    public List<Cliente> getAllClientes() {
+        return clienteService.getAllClientes();
     }
 
-    @GetMapping("/{id}")
-    public ApiResponse<Cliente> getCliente(@PathVariable Integer id) {
-        Cliente cliente = clienteService.getCliente(id);
-        if (cliente == null)
-            return new ApiResponse<>("error", "Cliente no encontrado", null);
-        return new ApiResponse<>("success", "Cliente encontrado", cliente);
+    @GetMapping("/{documento}")
+    public ResponseEntity<Cliente> getClienteById(@PathVariable String documento) {
+        return clienteService.getClienteById(documento)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ApiResponse<Cliente> createCliente(@RequestBody Cliente cliente) {
-        return new ApiResponse<>("success", "Cliente creado correctamente", clienteService.saveCliente(cliente));
+    public Cliente createCliente(@RequestBody Cliente cliente) {
+        return clienteService.createCliente(cliente);
     }
 
-    @PutMapping("/{id}")
-    public ApiResponse<Cliente> updateCliente(@PathVariable Integer id, @RequestBody Cliente cliente) {
-        Cliente actualizado = clienteService.updateCliente(id, cliente);
-        if (actualizado == null)
-            return new ApiResponse<>("error", "Error al actualizar el cliente", null);
-        return new ApiResponse<>("success", "Cliente actualizado correctamente", actualizado);
+    @PutMapping("/{documento}")
+    public ResponseEntity<Cliente> updateCliente(
+            @PathVariable String documento,
+            @RequestBody Cliente clienteDetails) {
+        try {
+            Cliente updated = clienteService.updateCliente(documento, clienteDetails);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
-    @DeleteMapping("/{id}")
-    public ApiResponse<Void> deleteCliente(@PathVariable Integer id) {
-        if (!clienteService.deleteCliente(id))
-            return new ApiResponse<>("error", "Error al eliminar el cliente", null);
-        return new ApiResponse<>("success", "Cliente eliminado correctamente", null);
+    @DeleteMapping("/{documento}")
+    public ResponseEntity<Void> deleteCliente(@PathVariable String documento) {
+        try {
+            clienteService.deleteCliente(documento);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

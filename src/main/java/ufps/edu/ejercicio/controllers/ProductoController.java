@@ -1,49 +1,73 @@
 package ufps.edu.ejercicio.controllers;
 
-import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import ufps.edu.ejercicio.models.Producto;
 import ufps.edu.ejercicio.services.ProductoService;
-import ufps.edu.ejercicio.utils.ApiResponse;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
-@RequestMapping("/productos")
+@RequestMapping("/api/productos")
+@CrossOrigin(origins = "*")
 public class ProductoController {
 
-    @Autowired
-    private ProductoService productoService;
+    private final ProductoService service;
+
+    public ProductoController(ProductoService service) {
+        this.service = service;
+    }
 
     @GetMapping
-    public ApiResponse<List<Producto>> getAllProductos() {
-        return new ApiResponse<>("success", "Lista de productos obtenida correctamente", productoService.getAllProductos());
+    public List<Producto> list(
+            @RequestParam(required = false) Integer categoriaId,
+            @RequestParam(required = false) String search
+    ) {
+        if (search != null && !search.isBlank()) return service.searchByNombre(search);
+        return service.findAll();
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<Producto> getProducto(@PathVariable Integer id) {
-        Producto producto = productoService.getProducto(id);
-        if (producto == null)
-            return new ApiResponse<>("error", "Producto no encontrado", null);
-        return new ApiResponse<>("success", "Producto encontrado", producto);
+    public ResponseEntity<Producto> get(@PathVariable Integer id) {
+        try {
+            return ResponseEntity.ok(service.findById(id));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @PostMapping
-    public ApiResponse<Producto> createProducto(@RequestBody Producto producto) {
-        return new ApiResponse<>("success", "Producto creado correctamente", productoService.saveProducto(producto));
+    public ResponseEntity<Producto> create(
+            @RequestParam Integer categoriaId,
+            @RequestBody Producto in
+    ) {
+        try {
+            return ResponseEntity.ok(service.create(in, categoriaId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<Producto> updateProducto(@PathVariable Integer id, @RequestBody Producto producto) {
-        Producto actualizado = productoService.updateProducto(id, producto);
-        if (actualizado == null)
-            return new ApiResponse<>("error", "Error al actualizar el producto", null);
-        return new ApiResponse<>("success", "Producto actualizado correctamente", actualizado);
+    public ResponseEntity<Producto> update(
+            @PathVariable Integer id,
+            @RequestParam(required = false) Integer categoriaId,
+            @RequestBody Producto in
+    ) {
+        try {
+            return ResponseEntity.ok(service.update(id, in, categoriaId));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @DeleteMapping("/{id}")
-    public ApiResponse<Void> deleteProducto(@PathVariable Integer id) {
-        if (!productoService.deleteProducto(id))
-            return new ApiResponse<>("error", "Error al eliminar el producto", null);
-        return new ApiResponse<>("success", "Producto eliminado correctamente", null);
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        try {
+            service.delete(id);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException ex) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

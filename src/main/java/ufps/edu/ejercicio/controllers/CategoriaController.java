@@ -1,49 +1,58 @@
 package ufps.edu.ejercicio.controllers;
 
-import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import ufps.edu.ejercicio.models.Categoria;
 import ufps.edu.ejercicio.services.CategoriaService;
-import ufps.edu.ejercicio.utils.ApiResponse;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
-@RequestMapping("/categorias")
+@RequestMapping("/api/categorias")
+@CrossOrigin(origins = "*")
 public class CategoriaController {
 
-    @Autowired
-    private CategoriaService categoriaService;
+    private final CategoriaService service;
+
+    public CategoriaController(CategoriaService service) {
+        this.service = service;
+    }
 
     @GetMapping
-    public ApiResponse<List<Categoria>> getAllCategorias() {
-        return new ApiResponse<>("success", "Lista de categorías obtenida correctamente", categoriaService.getAllCategorias());
+    public List<Categoria> list() {
+        return service.findAll();
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<Categoria> getCategoria(@PathVariable Integer id) {
-        Categoria categoria = categoriaService.getCategoria(id);
-        if (categoria == null)
-            return new ApiResponse<>("error", "Categoría no encontrada", null);
-        return new ApiResponse<>("success", "Categoría encontrada", categoria);
+    public ResponseEntity<Categoria> get(@PathVariable Integer id) {
+        try {
+            return ResponseEntity.ok(service.findById(id));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @PostMapping
-    public ApiResponse<Categoria> createCategoria(@RequestBody Categoria categoria) {
-        return new ApiResponse<>("success", "Categoría creada correctamente", categoriaService.saveCategoria(categoria));
+    public Categoria create(@RequestBody Categoria c) {
+        return service.create(c);
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<Categoria> updateCategoria(@PathVariable Integer id, @RequestBody Categoria categoria) {
-        Categoria actualizado = categoriaService.updateCategoria(id, categoria);
-        if (actualizado == null)
-            return new ApiResponse<>("error", "Error al actualizar la categoría", null);
-        return new ApiResponse<>("success", "Categoría actualizada correctamente", actualizado);
+    public ResponseEntity<Categoria> update(@PathVariable Integer id, @RequestBody Categoria c) {
+        try {
+            return ResponseEntity.ok(service.update(id, c));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @DeleteMapping("/{id}")
-    public ApiResponse<Void> deleteCategoria(@PathVariable Integer id) {
-        if (!categoriaService.deleteCategoria(id))
-            return new ApiResponse<>("error", "Error al eliminar la categoría", null);
-        return new ApiResponse<>("success", "Categoría eliminada correctamente", null);
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        try {
+            service.delete(id);
+            return ResponseEntity.noContent().build();
+        } catch (RuntimeException ex) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

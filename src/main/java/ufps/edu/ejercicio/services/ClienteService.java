@@ -1,13 +1,12 @@
-package co.edu.ufps.demo.services;
+package ufps.edu.ejercicio.services;
 
-import java.util.List;
-import java.util.Optional;
-
+import ufps.edu.ejercicio.models.Cliente;
+import ufps.edu.ejercicio.repositories.ClienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import co.edu.ufps.demo.models.Cliente;
-import co.edu.ufps.demo.repositories.ClienteRepository;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ClienteService {
@@ -19,32 +18,29 @@ public class ClienteService {
         return clienteRepository.findAll();
     }
 
-    public Cliente getCliente(Integer id) {
-        return clienteRepository.findById(id).orElse(null);
+    public Optional<Cliente> getClienteById(String documento) {
+        return clienteRepository.findById(documento);
     }
 
-    public Cliente saveCliente(Cliente cliente) {
+    public Cliente createCliente(Cliente cliente) {
         return clienteRepository.save(cliente);
     }
 
-    public Cliente updateCliente(Integer id, Cliente cliente) {
-        Optional<Cliente> opt = clienteRepository.findById(id);
-        if (!opt.isPresent()) return null;
-
-        Cliente existente = opt.get();
-        // Copiar campos (no tocamos el id)
-        existente.setNombre(cliente.getNombre());
-        existente.setEmail(cliente.getEmail());
-        existente.setTelefono(cliente.getTelefono());
-        existente.setFecha_nacimiento(cliente.getFecha_nacimiento()); // si existe en tu modelo
-        return clienteRepository.save(existente);
+    public Cliente updateCliente(String documento, Cliente clienteDetails) {
+        return clienteRepository.findById(documento)
+                .map(cliente -> {
+                    cliente.setNombre(clienteDetails.getNombre());
+                    cliente.setFechaNacimiento(clienteDetails.getFechaNacimiento());
+                    cliente.setEmail(clienteDetails.getEmail());
+                    return clienteRepository.save(cliente);
+                })
+                .orElseThrow(() -> new RuntimeException("Cliente not found with documento: " + documento));
     }
 
-    public Cliente deleteCliente(Integer id) {
-        Optional<Cliente> opt = clienteRepository.findById(id);
-        if (!opt.isPresent()) return null;
-        Cliente found = opt.get();
-        clienteRepository.deleteById(id);
-        return found;
+    public void deleteCliente(String documento) {
+        if (!clienteRepository.existsById(documento)) {
+            throw new RuntimeException("Cliente not found with documento: " + documento);
+        }
+        clienteRepository.deleteById(documento);
     }
 }

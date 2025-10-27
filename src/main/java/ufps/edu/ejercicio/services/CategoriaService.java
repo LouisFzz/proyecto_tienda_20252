@@ -1,46 +1,44 @@
-package co.edu.ufps.demo.services;
+package ufps.edu.ejercicio.services;
 
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import ufps.edu.ejercicio.models.Categoria;
+import ufps.edu.ejercicio.repositories.CategoriaRepository;
 import org.springframework.stereotype.Service;
 
-import co.edu.ufps.demo.models.Categoria;
-import co.edu.ufps.demo.repositories.CategoriaRepository;
+import java.util.List;
 
 @Service
 public class CategoriaService {
 
-    @Autowired
-    private CategoriaRepository categoriaRepository;
+    private final CategoriaRepository repo;
 
-    public List<Categoria> getAllCategorias() {
-        return categoriaRepository.findAll();
+    public CategoriaService(CategoriaRepository repo) {
+        this.repo = repo;
     }
 
-    public Categoria getCategoria(Integer id) {
-        return categoriaRepository.findById(id).orElse(null);
+    public List<Categoria> findAll() {
+        return repo.findAll();
     }
 
-    public Categoria saveCategoria(Categoria categoria) {
-        return categoriaRepository.save(categoria);
+    public Categoria findById(Integer id) {
+        return repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Categoria not found: " + id));
     }
 
-    public Categoria updateCategoria(Integer id, Categoria categoria) {
-        Optional<Categoria> opt = categoriaRepository.findById(id);
-        if (!opt.isPresent()) return null;
-
-        Categoria existente = opt.get();
-        existente.setDescripcion(categoria.getDescripcion()); // o setNombre según tu modelo
-        return categoriaRepository.save(existente);
+    public Categoria create(Categoria c) {
+        c.setId(null);
+        return repo.save(c);
     }
 
-    public Categoria deleteCategoria(Integer id) {
-        Optional<Categoria> opt = categoriaRepository.findById(id);
-        if (!opt.isPresent()) return null;
-        Categoria found = opt.get();
-        categoriaRepository.deleteById(id);
-        return found;
+    public Categoria update(Integer id, Categoria in) {
+        Categoria c = findById(id);
+        c.setDescripcion(in.getDescripcion());
+        return repo.save(c);
+    }
+
+    public void delete(Integer id) {
+        if (!repo.existsById(id)) {
+            throw new RuntimeException("Categoria not found: " + id);
+        }
+        repo.deleteById(id);
     }
 }
