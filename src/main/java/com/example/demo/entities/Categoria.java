@@ -17,5 +17,21 @@ public class Categoria {
 
     @Column(length = 100)
     private String descripcion; // Nota: typo en DDL, se mantiene igual para coincidir con la tabla
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public String getDescripcion() {
+		return descripcion;
+	}
+
+	public void setDescripcion(String descripcion) {
+		this.descripcion = descripcion;
+	}
 }
 

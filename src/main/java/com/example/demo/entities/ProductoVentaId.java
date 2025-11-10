@@ -29,5 +29,21 @@ public class ProductoVentaId implements Serializable {
     public int hashCode() {
         return Objects.hash(productoId, ventaId);
     }
+
+	public Integer getVentaId() {
+		return ventaId;
+	}
+
+	public void setVentaId(Integer ventaId) {
+		this.ventaId = ventaId;
+	}
+
+	public Integer getProductoId() {
+		return productoId;
+	}
+
+	public void setProductoId(Integer productoId) {
+		this.productoId = productoId;
+	}
 }
 

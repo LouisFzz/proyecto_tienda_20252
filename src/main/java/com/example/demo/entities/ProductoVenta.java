@@ -30,4 +30,44 @@ public class ProductoVenta {
 
     @Column(precision = 10, scale = 0)
     private Double precio;
+
+	public ProductoVentaId getId() {
+		return id;
+	}
+
+	public void setId(ProductoVentaId id) {
+		this.id = id;
+	}
+
+	public Venta getVenta() {
+		return venta;
+	}
+
+	public void setVenta(Venta venta) {
+		this.venta = venta;
+	}
+
+	public Producto getProducto() {
+		return producto;
+	}
+
+	public void setProducto(Producto producto) {
+		this.producto = producto;
+	}
+
+	public Integer getCantidad() {
+		return cantidad;
+	}
+
+	public void setCantidad(Integer cantidad) {
+		this.cantidad = cantidad;
+	}
+
+	public Double getPrecio() {
+		return precio;
+	}
+
+	public void setPrecio(Double precio) {
+		this.precio = precio;
+	}
 }
